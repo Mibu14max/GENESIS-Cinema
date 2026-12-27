@@ -19,6 +19,27 @@ node cinema.cjs --preview --preset dawn
 
 Prefer a menu? Double-click **Cinema.cmd** when Blender is on PATH, or run it from the same PowerShell window with the variable set. Choose a preset and press P for frame 60 or V for video. Presets need no npm install, model download or account.
 
+## First frame on Linux
+
+Install [Node.js 22](https://nodejs.org/en/download) and [Blender 4.3.2](https://download.blender.org/release/Blender4.3/), then open a shell in a writable copy of this repository. Check the versions and locate Blender on PATH:
+
+~~~sh
+node --version
+command -v blender
+blender --version
+node cinema.cjs --preview --preset dawn
+~~~
+
+If Blender is not on PATH, replace the example below with the path to your Blender executable (not its containing folder). Keep the quotes if the path contains spaces.
+
+~~~sh
+BLENDER_EXE="/path/to/Blender 4.3.2/blender" node cinema.cjs --preview --preset dawn
+~~~
+
+Open the PNG path printed by the launcher. Each run creates a separate `outputs/take-*` folder containing `preview.png` (frame 60) and `shot.json` (the four validated shot controls). Preset previews run without npm install, Ollama or model downloads.
+
+Both launch methods were verified on Debian GNU/Linux 13 (x86-64) with Node.js 22.16.0 and Blender 4.3.2.
+
 ## Render the demonstrations
 
 | Look | Camera and motion | Command |
