@@ -59,6 +59,22 @@ test('local director accepts only validated controls from a simulated model', as
   assert.deepEqual(await direct('calm sky'), shot);
 });
 
+test('local director rejects malformed model JSON', async t => {
+  t.mock.method(os, 'freemem', () => 8 * 2**30);
+  t.mock.method(global, 'fetch', async () => ({
+    ok:true, json:async () => ({response:'{"sky":'})
+  }));
+  await assert.rejects(direct('blue sky'), SyntaxError);
+});
+
+test('local director rejects a model response with unsupported wind', async t => {
+  t.mock.method(os, 'freemem', () => 8 * 2**30);
+  t.mock.method(global, 'fetch', async () => ({
+    ok:true, json:async () => ({response:JSON.stringify({...shot, wind:'sideways'})})
+  }));
+  await assert.rejects(direct('flags in a breeze'), /Invalid shot control: wind/);
+});
+
 test('low memory stops the request before contacting Ollama', async t => {
   t.mock.method(os, 'freemem', () => 2**30);
   const network = t.mock.method(global, 'fetch', async () => assert.fail());
