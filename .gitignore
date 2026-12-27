@@ -1,0 +1,10 @@
+# Only reviewed release files are eligible for normal git add.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/cinema.cjs
+!/test.cjs
+!/scene.py
+!/Cinema.cmd
+!/preview.png
