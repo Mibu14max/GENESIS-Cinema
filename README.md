@@ -1,34 +1,80 @@
 # GENESIS Cinema
 
-Render a five-second, silent Kurukshetra dawn shot on a CPU. A procedural Blender scene combines a bronze chariot wheel, moving pennants, dust and a camera glide. An optional local language model translates a prompt into four controls.
+**One battlefield, three lighting studies.** Render a five-second Kurukshetra shot in Blender on a CPU. Choose a preset, check one frame, then render the take. A local language model can also interpret a direction such as "blue flags, calm wind, glide left."
 
-![Golden dawn over the battlefield with a bronze wheel and pennants](preview.png)
+![Animated comparison of Dawn, Twilight and Ember, with a bronze wheel, wind-driven flags and drifting dust](preview.png)
 
-## First render
+*Dawn, Twilight and Ember in sequence. The lightweight preview samples the renders at a reduced frame rate. Each full shot is silent H.264 at 960 x 408, 24 fps, 120 frames.*
 
-Install Node.js 22 and Blender 4.3.2. No npm packages or model downloads are needed for the demo. Open a terminal in this folder. If Blender is on PATH, run the second line alone. Otherwise adjust the first line to your installation in PowerShell.
+## First frame on Windows
+
+1. Install [Node.js 22](https://nodejs.org/en/download) and [Blender 4.3.2](https://download.blender.org/release/Blender4.3/). Download this repository and extract it to a writable folder.
+2. Open PowerShell in that folder. If Blender is already on PATH, skip the first command. Otherwise adjust the example path to your installation.
+3. Run the preview and open the printed PNG path.
 
 ~~~powershell
 $env:BLENDER_EXE = "C:\Program Files\Blender Foundation\Blender 4.3\blender.exe"
-node cinema.cjs --demo
+node cinema.cjs --preview --preset dawn
 ~~~
 
-Each run creates outputs/take-... containing shot.json, Kurukshetra.blend and Kurukshetra.mp4 (960 x 408, 24 fps, H.264). The renderer uses four CPU threads. Keep the folder writable. On Windows, double-click Cinema.cmd if Blender is on PATH or BLENDER_EXE is set in your environment.
+Prefer a menu? Double-click **Cinema.cmd** when Blender is on PATH, or run it from the same PowerShell window with the variable set. Choose a preset and press P for frame 60 or V for video. Presets need no npm install, model download or account.
+
+## Render the demonstrations
+
+| Look | Camera and motion | Command |
+| --- | --- | --- |
+| Dawn | Right glide, saffron flags in strong wind | node cinema.cjs --preset dawn |
+| Twilight | Left glide, blue flags in calm wind | node cinema.cjs --preset twilight |
+| Ember | Left glide, red flags in strong wind | node cinema.cjs --preset ember |
+
+Every render gets a new folder under outputs. A preview saves preview.png and shot.json. Video mode saves Kurukshetra.mp4, an editable Kurukshetra.blend and shot.json. The default and --demo both select Dawn.
 
 ## Direct a variation
 
-Start local Ollama with qwen3:8b installed. Run one job at a time. The prompt mode checks for 5.8 GiB free before requesting inference. That check cannot guarantee adequate memory.
+Optional prompt mode uses a running local [Ollama](https://ollama.com/) service with qwen3:8b installed. The first command below downloads the model if needed. Skip it if the model is already installed.
 
-~~~text
-node cinema.cjs "Crimson sky, red flags, calm wind, glide left"
+~~~powershell
+ollama pull qwen3:8b
+node cinema.cjs --preview "Crimson sky, blue flags, calm wind, glide right"
 ~~~
 
-Choose gold, crimson or blue for the upper sky, saffron, red or blue for the flags, strong or calm wind, and left or right for the glide. The scene and duration are fixed. The model cannot add characters or locations. If the model returns invalid settings, retry with the exact choices or use the demo.
+The model selects four controls. It cannot change the location, add characters or generate arbitrary Blender code.
+
+| Control | Allowed values |
+| --- | --- |
+| sky | gold, crimson, blue |
+| flag | saffron, red, blue |
+| wind | strong, calm |
+| glide | right, left |
+
+**Keep the take you liked.** Copy the actual path to shot.json from the preview folder into the next command. Replay uses the validated settings directly, so no second model call is needed.
+
+~~~powershell
+node cinema.cjs --replay ".\outputs\take-EXAMPLE\shot.json"
+~~~
+
+Replay restores the creative controls, not a guarantee of identical pixels across Blender versions. You can also edit the four values by hand. Keep the JSON under 16 KiB.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Cannot start Blender | Set BLENDER_EXE to the executable, not its folder. Confirm the version with Blender's About dialog. |
+| Low memory | Close other heavy applications or select a preset. The AI preflight checks for 5.8 GiB free. Peak usage varies. |
+| Connection failure or timeout | Check that Ollama is running on port 11434 and that ollama list includes qwen3:8b. The request times out after two minutes. |
+| Invalid shot control | Use the exact values above or edit a preset's shot.json and replay it. |
+| Missing video | Check free disk space, folder permissions and the first Blender error. Use the tested 4.3.2 build. |
+
+## How it works
+
+The Node launcher validates controls and starts Blender in background mode with four CPU threads. The scene script builds the wheel, terrain, flags and birds procedurally. A fixed random seed keeps particle placement consistent. Calm wind stretches the flag cycle from 32 to 64 frames. Preview mode renders just the middle frame.
 
 ## Privacy and contributions
 
-Prompt mode sends text to Ollama on 127.0.0.1:11434. Only validated settings are written to shot.json. Shell history and external tools may retain prompts. Use fictional examples. Keep generated files private, especially Blender files that may contain local paths.
+Only prompt mode sends the description to local Ollama at 127.0.0.1:11434. The launcher saves only the four controls in shot.json. Shell history, process listings and service logs may retain prompts. Use fictional inputs. Keep generated files private, especially Blender scenes and logs that may contain local paths.
 
-Run node test.cjs before submitting changes. For a new control, update the validator, renderer and tests together. The ignore file allows only reviewed filenames. Add new public filenames explicitly after checking their contents. Include Blender and Node versions in bug reports and redact paths from logs.
+Run **node test.cjs** to check presets, prompt parsing, replay and input validation without Blender or Ollama. For rendering changes, compare the three presets at frame 60 and check the full animation for jumps. Include operating system, Blender and Node versions in bug reports. Redact paths and private prompts. The ignore rules exclude new filenames by default.
 
-MIT license for this repository. Blender, Node.js, Ollama and model weights are separate dependencies with their own terms.
+## License
+
+[MIT](LICENSE) covers this repository. Blender, Node.js, Ollama and model weights are separate dependencies with their own terms.

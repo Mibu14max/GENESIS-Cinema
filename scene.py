@@ -28,7 +28,7 @@ sky={'crimson':'862945','blue':'273d64'}.get(d['sky'],'963d39')
 o=poly([(-25,-14),(25,-14),(25,14),(-25,14)],-30,sky);m=o.data.materials[0];n=m.node_tree
 tex=n.nodes.new('ShaderNodeTexCoord');sep=n.nodes.new('ShaderNodeSeparateXYZ');ramp=n.nodes.new('ShaderNodeValToRGB')
 n.links.new(tex.outputs['Generated'],sep.inputs[0]);n.links.new(sep.outputs['Y'],ramp.inputs[0]);n.links.new(ramp.outputs[0],n.nodes.get('Emission').inputs[0])
-a=ramp.color_ramp.elements;a[0].color=color('fff1ae');a[0].position=.43;a[1].color=color(sky);a[1].position=.84;a.new(.59).color=color('ff9951')
+a=ramp.color_ramp.elements;a[0].color=color('fff1ae');a[0].position=.43;a[1].color=color(sky);a[1].position=.84;a.new(.59).color=color({'blue':'9982b5','crimson':'f25549'}.get(d['sky'],'ff9951'))
 disk(7.4,2.3,-27,1.96,'fffad6',128)
 for j in range(38):
  x=U(-17,17);y=U(-1,6);w=U(.4,4)
@@ -53,7 +53,7 @@ for j,(x,y,k) in enumerate([(-.8,.74,1.7),(3.4,.89,1.52),(.5,.18,1.6),(4.1,1.7,1
  disk(x,y,z+.01,.05,'ffe28b')
  def flag(t):
   for i in range(33):
-   p=i/32;u=p*1.62;phase=8*p-t*wind+j
+   p=i/32;u=p*1.62;phase=8*p-t+j
    for side in [0,1]:
     yield (x+u,y-.07-.54*side*(1-p)-.2*p+.16*p*sin(phase),z+.03+.15*p*cos(phase))
  f=mesh(list(flag(0)),[(i,i+1,i+3,i+2) for i in range(0,64,2)],{'blue':'234868','red':'941623'}.get(d['flag'],'cc410d'))
@@ -62,7 +62,7 @@ for j,(x,y,k) in enumerate([(-.8,.74,1.7),(3.4,.89,1.52),(.5,.18,1.6),(4.1,1.7,1
   q=f.shape_key_add(name=str(i))
   for v,p in zip(q.data,flag(i*pi/4)):v.co=p
   for l in range(-1,32):
-   q.value=float(l%8==i);q.keyframe_insert('value',frame=1+4*l)
+   q.value=float(l%8==i);q.keyframe_insert('value',frame=1+(4 if wind==1 else 8)*l)
 # Bronze wheel, turned rings and radial spokes
 b.ops.object.empty_add(location=(-1.98,-.64,3));hub=b.context.object;hub.rotation_euler=(.08,.54,-.13)
 def mount(o):o.parent=hub
@@ -87,7 +87,12 @@ for i in range(7):
  o=poly([(-.22,.09),(-.09,.071),(0,.01),(.12,.08),(.2,.06),(.1,.05),(0,-.03),(-.1,.045)],0,'50222a')
  o.location=(x,y,-10);key(o,1);o.location=(x+3,y+.55,-10);key(o,120)
  for l in range(27):o.scale.y=cos(l*pi+i);o.keyframe_insert('scale',index=1,frame=l*5+1)
-r.image_settings.file_format='FFMPEG';r.ffmpeg.format='MPEG4';r.ffmpeg.codec='H264';r.ffmpeg.constant_rate_factor='HIGH';r.filepath=str(out/'Kurukshetra.mp4')
-b.ops.wm.save_as_mainfile(filepath=str(out/'Kurukshetra.blend'))
-b.ops.render.render(animation=True)
-
+if os.environ.get('CINEMA_PREVIEW') == '1':
+ s.frame_set(60)
+ r.image_settings.file_format='PNG'
+ r.filepath=str(out/'preview.png')
+ b.ops.render.render(write_still=True)
+else:
+ r.image_settings.file_format='FFMPEG';r.ffmpeg.format='MPEG4';r.ffmpeg.codec='H264';r.ffmpeg.constant_rate_factor='HIGH';r.filepath=str(out/'Kurukshetra.mp4')
+ b.ops.wm.save_as_mainfile(filepath=str(out/'Kurukshetra.blend'))
+ b.ops.render.render(animation=True)
